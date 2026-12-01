@@ -176,3 +176,173 @@ Object.assign(window.studioLanguages, {
     "C2 · 委託販売店"
   ]
 });
+
+Object.assign(window.studioLanguages, {
+  "跟着画车逛同安": [
+    "跟着畫車逛同安",
+    "Follow the print cart",
+    "絵の屋台と同安をめぐる"
+  ],
+  "点一辆画车，沿街走近它的摊位。": [
+    "點一輛畫車，沿街走近它的攤位。",
+    "Choose a cart and follow the street down to its stall.",
+    "屋台を選ぶと、通りをたどって店先に近づきます。"
+  ],
+  "拖动旋转街景，方向键也可转动视角": [
+    "拖動旋轉街景，方向鍵也可轉動視角",
+    "Drag to orbit the scene, or use the arrow keys",
+    "ドラッグまたは矢印キーで視点を回転"
+  ],
+  "放大街景": [
+    "放大街景",
+    "Zoom in",
+    "拡大"
+  ],
+  "缩小街景": [
+    "縮小街景",
+    "Zoom out",
+    "縮小"
+  ],
+  "返回全街": [
+    "返回全街",
+    "Street overview",
+    "街全体に戻る"
+  ],
+  "播放故事": [
+    "播放故事",
+    "Play story",
+    "物語を再生"
+  ],
+  "暂停故事": [
+    "暫停故事",
+    "Pause story",
+    "一時停止"
+  ],
+  "街区故事": [
+    "街區故事",
+    "Street stories",
+    "街の物語"
+  ],
+  "画从院里出发": [
+    "畫從院裏出發",
+    "From courtyard to counter",
+    "画亭から店先へ"
+  ],
+  "同一辆蓝篷画车，在三处停靠。有人为一张画坐下来，也有人在回家路上把它带走。": [
+    "同一輛藍篷畫車，在三處停靠。有人為一張畫坐下來，也有人在回家路上把它帶走。",
+    "One blue-canopied cart, three stops. Some neighbours stay for the story behind a print. Others take one home.",
+    "青いひさしの屋台が三か所に停まります。絵の話を聞いていく人もいれば、帰り道に一枚買っていく人もいます。"
+  ],
+  "场景为画车停靠提案": [
+    "場景為畫車停靠提案",
+    "Proposed stops and activities",
+    "屋台の停車場所と活動の提案"
+  ],
+  "新绘印本：枝头的荔枝": [
+    "新繪印本：枝頭的荔枝",
+    "Original print study of a lychee branch",
+    "描き下ろしのライチの枝"
+  ],
+  "新绘印本：街巷的窗": [
+    "新繪印本：街巷的窗",
+    "Original print study of old-town windows",
+    "描き下ろしの街の窓"
+  ],
+  "新绘印本：归舟": [
+    "新繪印本：歸舟",
+    "Original print study of returning boats",
+    "描き下ろしの帰り舟"
+  ],
+  "围坐": [
+    "圍坐",
+    "Gather",
+    "集まる"
+  ],
+  "画车停在钟楼旁。画家把荔枝印本举到胸前，长凳上的街坊也转过身来。": [
+    "畫車停在鐘樓旁。畫家把荔枝印本舉到胸前，長凳上的街坊也轉過身來。",
+    "The cart stops by the clock tower. The painter raises a lychee print, and neighbours turn on the bench to see it.",
+    "時計塔のそばで画家がライチの絵を胸の高さに掲げると、ベンチの人たちが振り向きます。"
+  ],
+  "指认": [
+    "指認",
+    "Point out a detail",
+    "指さす"
+  ],
+  "一位听众指向枝头垂下的果串。画家把纸面转过一点，方便大家看清果叶的纹理。": [
+    "一位聽眾指向枝頭垂下的果串。畫家把紙面轉過一點，方便大家看清果葉的紋理。",
+    "A listener points at a cluster of fruit. The painter angles the sheet so the grain of the leaves catches the light.",
+    "聞き手の一人が実の房を指さします。画家は葉の模様まで見えるように、紙を少し傾けます。"
+  ],
+  "传看": [
+    "傳看",
+    "Pass it closer",
+    "近くで見る"
+  ],
+  "画家把印本递近长凳。听众向前探身，一边细看，一边讲起自家摘荔枝的往事。": [
+    "畫家把印本遞近長凳。聽眾向前探身，一邊細看，一邊講起自家摘荔枝的往事。",
+    "The painter brings the print closer to the bench. A listener leans in and recalls picking lychees with their family.",
+    "画家が絵をベンチに近づけます。身を乗り出した聞き手が、家族で実を摘んだ日のことを話します。"
+  ],
+  "停步": [
+    "停步",
+    "Stop at the window",
+    "足をとめる"
+  ],
+  "橱窗外，摊主从车台上举起一张街巷印本。蓝篷下露出的屋檐和窗格，让路人停下脚步。": [
+    "櫥窗外，攤主從車枱上舉起一張街巷印本。藍篷下露出的屋簷和窗格，讓路人停下腳步。",
+    "At the shop window, the seller lifts a print of the old street. Its eaves and window frames catch a passer-by’s eye.",
+    "店先で売り手が街並みの絵を掲げます。ひさしの下に浮かぶ軒と窓枠に、通りがかった人が足を止めます。"
+  ],
+  "对照": [
+    "對照",
+    "Compare two prints",
+    "見比べる"
+  ],
+  "客人拿起另一张归舟印本。两幅画摊在眼前，一张看窗格疏密，一张看水面上疏疏的船影。": [
+    "客人拿起另一張歸舟印本。兩幅畫攤在眼前，一張看窗格疏密，一張看水面上疏疏的船影。",
+    "The visitor picks up a harbour print. Side by side, the repeated windows of one sheet meet the open water of the other.",
+    "客が手に取ったのは帰り舟の絵。二枚を並べると、窓が連なる街と広い水面の違いが見えてきます。"
+  ],
+  "选画": [
+    "選畫",
+    "Choose a print",
+    "一枚を選ぶ"
+  ],
+  "客人留下手里这张归舟，示意摊主把街景放回展架。车前完成的是一笔印本买卖。": [
+    "客人留下手裏這張歸舟，示意攤主把街景放回展架。車前完成的是一筆印本買賣。",
+    "The visitor keeps the boats and gestures to return the street scene to the rack. The sale takes place right at the cart.",
+    "客は船の絵を選び、街並みの絵は棚へと合図します。ここで一枚の売買がまとまります。"
+  ],
+  "认画": [
+    "認畫",
+    "Check the edition",
+    "絵柄を確かめる"
+  ],
+  "取画的人来到寄售窗口，在侧台认出预留的归舟印本。店主把画转向客人，让对方再看一眼。": [
+    "取畫的人來到寄售窗口，在側枱認出預留的歸舟印本。店主把畫轉向客人，讓對方再看一眼。",
+    "At the collection window, the visitor recognises the boats they reserved. The shopkeeper turns the sheet for a final look.",
+    "委託販売の窓口に来た客が、取り置きの船の絵を見つけます。店主は最後にもう一度、客の方へ絵を向けます。"
+  ],
+  "包画": [
+    "包畫",
+    "Fold the sleeve",
+    "紙で包む"
+  ],
+  "画平放在侧台，店主把保护纸折过画面，顺着纸边压平。蓝色纸带将包好的印本束在一起。": [
+    "畫平放在側枱，店主把保護紙折過畫面，順着紙邊壓平。藍色紙帶將包好的印本束在一起。",
+    "The print lies flat on the side counter. The shopkeeper folds a protective sleeve over it, presses the edge and secures the packet with a blue band.",
+    "店主は脇の台に絵を置き、保護紙を折り返して縁を押さえます。青い帯で包みを留めます。"
+  ],
+  "交接": [
+    "交接",
+    "Hand it over",
+    "手渡す"
+  ],
+  "店主把纸包向前递，客人伸手接住。取件结束，店主把这次订单和街坊的意见带回画室。": [
+    "店主把紙包向前遞，客人伸手接住。取件結束，店主把這次訂單和街坊的意見帶回畫室。",
+    "The shopkeeper passes the packet across the counter. After collection, the order and the visitor’s comments go back to the studio.",
+    "店主が包みを差し出すと、客が両手で受け取ります。注文と感想は、あとで工房に届けます。"
+  ]
+});
+
+Object.assign(window.studioLanguages, {"当前设备使用二维导览，仍可点选三个停靠点。": ["此裝置使用二維導覽，仍可點選三個停靠點。", "This device is showing the illustrated map. All three stops can still be selected.", "この端末では平面の案内図を表示しています。三つの停車場所は引き続き選べます。"]});
