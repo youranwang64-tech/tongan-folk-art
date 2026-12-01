@@ -84,25 +84,39 @@ function bench(g,x,z) {
   box(g,x,.46,z,1.83,.09,.41,palette.wood);
   for(const dx of [-.68,.68])box(g,x+dx,.22,z,.085,.45,.34,palette.rail);
 }
-function pavilion(g) {
-  const x=-2.15,z=-2.10;
-  for(const dx of [-.73,.73])for(const dz of [-.72,.72])
-    box(g,x+dx,1.96,z+dz,.075,3.92,.075,palette.rail);
-  for(const y of [2.42,3.87]){
-    box(g,x,y,z,1.59,.10,1.59,palette.white);
-    for(const dz of [-.77,.77])box(g,x,y+.10,z+dz,1.62,.035,.045,palette.blue);
+// Use the same drawing and UVs as the courtyard model on the opening screen.
+async function loadPavilion(g) {
+  const base='assets/bell-tower/';
+  const response=await fetch(base+'model.json?v=courtyard-story4');
+  if(!response.ok)throw Error('Courtyard model '+response.status);
+  const {materials:styles,batches}=await response.json();
+  const pieces=batches.filter(b=>/^(08_|09_|10_|11_|13_)/.test(b.name) && b.material!=='People');
+  const colors={Frame:0xe0ecf4,Trim:0xc0d5e4,PaleCanvas:0xf6fafd,Canvas:0x3b6fa6,TowerInk:0x3a6b96};
+  const paints=new Map(),loader=new T.TextureLoader();
+  await Promise.all([...new Set(pieces.map(b=>b.material))].map(async key=>{
+    const source=styles[key],map=source.map?await loader.loadAsync(base+source.map):null;
+    if(map){map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;}
+    paints.set(key,new T.MeshBasicMaterial({color:colors[key]??0xffffff,map,side:T.DoubleSide,
+      polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+  }));
+  const original=new T.Group();
+  // Lining behind the four original open rings keeps opposite faces from reading through.
+  const lining=new T.Mesh(new T.BoxGeometry(1.17,1.00,1.17),[
+    material(0xf6fafd),material(0xf5f9fc),material(0xffffff),material(0xf5f9fc),material(0xffffff),material(0xf8fbfd)
+  ]);
+  lining.position.set(2.05,3.46,-6.43);original.add(lining);
+  const drawingInk=new T.LineBasicMaterial({color:0x7298b3});
+  for(const batch of pieces){
+    const geom=new T.BufferGeometry();
+    geom.setAttribute('position',new T.Float32BufferAttribute(batch.p,3));geom.setIndex(batch.i);
+    if(batch.uv.length)geom.setAttribute('uv',new T.Float32BufferAttribute(batch.uv,2));
+    original.add(new T.Mesh(geom,paints.get(batch.material)));
+    if(!batch.uv.length && batch.material!=='TowerInk'){
+      original.add(new T.LineSegments(new T.EdgesGeometry(geom,38),drawingInk));
+    }
   }
-  for(let j=0;j<4;j++){
-    const a=j*Math.PI/2;
-    const ring=part(g,new T.TorusGeometry(.46,.034,7,32),palette.blue,x+.757*Math.sin(a),3.13,z+.757*Math.cos(a),1,1,1);
-    ring.rotation.y=a;
-  }
-  const roof=part(g,new T.ConeGeometry(1.24,.60,4),palette.blue,x,4.22,z,1,1,1);roof.rotation.y=Math.PI*.25;
-  for(const xx of [-.9,2.95])for(const zz of [-2.97,-1.28])box(g,xx,1.27,zz,.055,2.54,.055,palette.rail);
-  const awning=box(g,1.02,2.54,-2.12,3.96,.052,1.80,0xecf4fa);awning.rotation.x=-.06;
-  for(let j=0;j<3;j++)print(g,-.32+j*.93,1.49,-2.46,.68,.48,j);
-  beam(g,[-.9,1.91,-2.52],[2.95,1.91,-2.52],.025,palette.blue);
-  bench(g,1.27,.79);
+  const court=new T.Group();court.rotation.y=1.46;court.position.set(-2.48,0,-2.55);
+  original.position.set(-2.05,0,6.43);court.add(original);g.add(court);
 }
 const sheet = new T.PlaneGeometry(1,1,24,28).translate(0,.5,0);
 const flatPoints=sheet.getAttribute('position').array;
@@ -163,10 +177,10 @@ export function buildStop(id,cart) {
   const root=new T.Group();root.name='Stop '+id;
   root.add(cart.clone(true));cartPrints(root);
   const st=id==='A'?0:id==='C1'?1:2;
-  if(st===0)pavilion(root);else shop(root,st===2);
+  if(st===0)bench(root,1.27,1.10);else shop(root,st===2);
   const seller=st===0?figure(root,1,-1.03,.43,1.70):st===1?figure(root,1,-1.01,.20,1.70):figure(root,1,.61,.58,1.70);
-  const guest=st===0?figure(root,'seated',.83,.86,1.28,true):st===1?figure(root,3,1.19,.64,1.72,true):figure(root,6,1.94,.64,1.71);
-  const neighbour=st===0?figure(root,'seated',1.76,.86,1.28,true):null;
+  const guest=st===0?figure(root,'seated',.83,1.17,1.28,true):st===1?figure(root,3,1.19,.64,1.72,true):figure(root,6,1.94,.64,1.71);
+  const neighbour=st===0?figure(root,'seated',1.76,1.17,1.28,true):null;
   const walker=st===1?figure(root,4,2.23,-.54,1.69):null;
   const art=framedPrint(root,.46,.33,st), packet=parcel(root,.44,.32);
   const sleeve=new T.Group();root.add(sleeve);const fold=box(sleeve,0,0,0,.44,.17,.012,0xe4eef5);
@@ -217,5 +231,10 @@ export function buildStop(id,cart) {
       }
     }
   }
-  update(0,0,0);return {root,update};
+  let prepared;
+  function prepare() {
+    if(!prepared)prepared=loadPavilion(root).catch(error=>{prepared=null;throw error;});
+    return prepared;
+  }
+  update(0,0,0);return {root,update,prepare:st===0?prepare:null};
 }

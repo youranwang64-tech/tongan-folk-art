@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {buildStop} from './street-scenes.js?v=blueink1';
+import {buildStop} from './street-scenes.js?v=pavilion2';
 
 const surface=document.querySelector('.map-surface');
 const map=document.getElementById('cart-map');
@@ -9,7 +9,9 @@ const lightColors={town:0xffffff,distant:0xfafcfe,studio:0xf5faff,windows:0xcddf
 const lineColors={ink:0x6087a8,pale:0x9fb9cc,kerb:0xacc9db,datum:0xd4e4ef};
 const route=[[18.45,7.60],[30.85,7.25],[27.05,-6.12],[19.35,-46.45],[-5.85,-41.6],[-37,-34.45],[-54.7,-32.6],[-89.8,-35.9],[-116.3,-39.85],[-112.05,-69.5],[-108.1,-98.5],[-107.15,-105.6],[-104.8,-122.9],[-99.8,-148.8],[-98.25,-158.9],[-105.4,-162.5],[-112.1,-166.05]];
 const stations={A:[18.45,7.60,.34], C1:[-105.7,-103.3,-1.44], C2:[-112.1,-166.05,1.70]};
-const figures=new Map();
+const figures=new Map(),districtPaint=[];
+const white=new T.Color(0xffffff);
+let districtVisibility=1;
 const vec=(x,y,z)=>new T.Vector3(x,y,z);
 const axis=vec(0,1,0), center=vec(-40,2,83), overviewDirection=vec(.45,1.28,1).normalize();
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,7 +19,7 @@ const speeds=4.8;
 const view={target:center.clone(),dir:overviewDirection.clone(),width:275};
 const camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);
 const scene=new T.Scene();scene.background=new T.Color(0xffffff);scene.fog=new T.Fog(0xffffff,275,520);
-let renderer,controls,frame=0,tween=null,selected='',previous=0,visible=false,loading=false,ready=false;
+let districtModel,renderer,controls,frame=0,tween=null,selected='',previous=0,visible=false,loading=false,ready=false;
 let beat=0,elapsed=0,playing=false,manualZoom=1;
 const sectionCut=new T.Plane(vec(0,0,1),2000), routeLayer=new T.Group();
 const sceneButtons=()=>[...map.querySelectorAll('.scene-steps button')];
@@ -37,6 +39,9 @@ function updateStory(){
   }
   panel.style.setProperty('--story-progress',(elapsed/speeds*100)+'%');hintState();
 }
+function courtyardWidth(){
+  return Math.max(9.12,7.23*surface.clientWidth/Math.max(1,surface.clientHeight));
+}
 function emitSelection(id,autoplay=true){
   selected=id;beat=0;elapsed=0;playing=Boolean(id)&&autoplay&&!reduce.matches&&surface.dataset.view!=='fallback';
   map.dataset.selected=id||'overview';map.querySelector('.route-intro').hidden=Boolean(id);
@@ -46,16 +51,18 @@ function emitSelection(id,autoplay=true){
   }
   map.querySelectorAll('[data-map-overview]').forEach(b=>{b.hidden=!id;b.disabled=!id;});
   hintState();updateStory();if(!ready)return;
+  const stop=figures.get(id);
+  if(stop?.prepare)stop.prepare().then(requestPaint).catch(e=>console.warn(e.message));
   const prevView=surface.dataset.view;
   surface.dataset.view='moving';surface.dataset.mode=id?'street':'atlas';
   for(const [code,actor] of figures) actor.root.visible=code===id || (code===prevView);
   let toTarget=center.clone(),toDir=overviewDirection.clone(),toWidth=275;
   if(id){
-    const [x,y,yaw]=stations[id],local=(id==='A'?vec(-.12,2.10,-.28):vec(.02,1.43,.04));
+    const [x,y,yaw]=stations[id],local=(id==='A'?vec(.35,2.58,-.85):vec(.02,1.43,.04));
     toTarget=local.applyAxisAngle(axis,yaw).add(vec(x,.04,-y));
-    toDir=(id==='A'?vec(2.0,1.50,5.5):id==='C1'?vec(1.33,1.22,5.6):vec(-1.50,1.13,5.6)).applyAxisAngle(axis,yaw).normalize();
-    toWidth=id==='A'?8.75:5.95;
-    if(surface.clientWidth/surface.clientHeight>1.55)toWidth*=1.12;
+    toDir=(id==='A'?vec(2.60,1.98,5.65):id==='C1'?vec(1.33,1.22,5.6):vec(-1.50,1.13,5.6)).applyAxisAngle(axis,yaw).normalize();
+    toWidth=id==='A'?courtyardWidth():5.95;
+    if(id!=='A' && surface.clientWidth/surface.clientHeight>1.55)toWidth*=1.12;
   }
   manualZoom=1;
   const fromDirection=camera.position.clone().sub(controls.target).normalize();
@@ -121,6 +128,15 @@ function draw(now){
   // The surveyed pavements, the actual cart and the animated people stay intact.
   const w=view.width/manualZoom;
   routeLayer.visible=w>21;
+  // Isolate the court at street level. Its original pavilion carries the local context.
+  const atCourt=selected==='A'||tween?.fromCode==='A';
+  const fromCourt=Math.hypot(view.target.x-stations.A[0],view.target.z+stations.A[1]);
+  const context=atCourt?T.MathUtils.smoothstep(Math.max(w,fromCourt+9),23,65):1;
+  if(context!==districtVisibility){
+    districtModel.visible=context>0;
+    for(const [mat,baseColor] of districtPaint)mat.color.lerpColors(white,baseColor,context);
+    districtVisibility=context;
+  }
   if (w<40) {
     const facing=camera.position.clone().sub(controls.target);facing.y=0;facing.normalize();
     const boundary=controls.target.clone().addScaledVector(facing,-1.6+Math.max(0,w-9)*1.4);
@@ -182,7 +198,8 @@ async function init(){
     const preliminary=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     renderer=preliminary;renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=T.SRGBColorSpace;
     const [district,cart]=await Promise.all([model('assets/cart-route/district-mesh.bin',false),model('assets/cart-route/cart-mesh.bin',true)]);
-    scene.add(district);
+    districtModel=district;scene.add(district);
+    for(const child of district.children)districtPaint.push([child.material,child.material.color.clone()]);
     const floor=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:0xffffff}));floor.rotation.x=-Math.PI/2;floor.position.y=-.20;scene.add(floor);
     addRoute();scene.add(routeLayer);
     for(const [id,[x,y,angle]] of Object.entries(stations)){
@@ -205,7 +222,7 @@ async function init(){
       sph.phi=T.MathUtils.clamp(sph.phi,controls.minPolarAngle,controls.maxPolarAngle);
       camera.position.setFromSpherical(sph).add(controls.target);controls.update();requestPaint();
     });
-    const size=()=>{if(!ready||!renderer.domElement.isConnected)return;renderer.setSize(surface.clientWidth,surface.clientHeight,false);updateProjection();requestPaint();};
+    const size=()=>{if(!ready||!renderer.domElement.isConnected)return;renderer.setSize(surface.clientWidth,surface.clientHeight,false);if(selected==='A' && !tween)view.width=courtyardWidth();updateProjection();requestPaint();};
     new ResizeObserver(size).observe(surface);
     ready=true;surface.classList.add('is-live');map.classList.add('atlas-live');surface.dataset.view='overview';
     size();pose();
