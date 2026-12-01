@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {buildStop} from './street-scenes.js?v=street2';
+import {buildStop} from './street-scenes.js?v=blueink1';
 
 const surface=document.querySelector('.map-surface');
 const map=document.getElementById('cart-map');
 const pins=[...map.querySelectorAll('.cart-pin')];
-const lightColors={town:0xe5eceb,distant:0xf1f3ec,studio:0xd8e6e8,windows:0x829aa8,frames:0xb8cbd0,shop:0xc3d6d8,paving:0xe4e5dc,street:0xe2e7e6,tyre:0x394a52,cobalt:0x3d6797,steel:0x90a9b3,inkprint:0x869fa9,paper:0xfff9e9,panel:0xe9eae3};
-const lineColors={ink:0x9aaeb5,pale:0xbcc8ca,kerb:0xc9d1d0,datum:0xb8c8cd};
+const lightColors={town:0xffffff,distant:0xfafcfe,studio:0xf5faff,windows:0xcddfec,frames:0xf5faff,shop:0xf8fcff,paving:0xf5f9fc,street:0xffffff,tyre:0x496177,cobalt:0x3469a4,steel:0xe4eff7,inkprint:0x789ab5,paper:0xffffff,panel:0xfcfeff};
+const lineColors={ink:0x6087a8,pale:0x9fb9cc,kerb:0xacc9db,datum:0xd4e4ef};
 const route=[[18.45,7.60],[30.85,7.25],[27.05,-6.12],[19.35,-46.45],[-5.85,-41.6],[-37,-34.45],[-54.7,-32.6],[-89.8,-35.9],[-116.3,-39.85],[-112.05,-69.5],[-108.1,-98.5],[-107.15,-105.6],[-104.8,-122.9],[-99.8,-148.8],[-98.25,-158.9],[-105.4,-162.5],[-112.1,-166.05]];
 const stations={A:[18.45,7.60,.34], C1:[-105.7,-103.3,-1.44], C2:[-112.1,-166.05,1.70]};
 const figures=new Map();
@@ -16,7 +16,7 @@ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 const speeds=4.8;
 const view={target:center.clone(),dir:overviewDirection.clone(),width:275};
 const camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);
-const scene=new T.Scene();scene.background=new T.Color(0xf5f6f0);scene.fog=new T.Fog(0xf5f6f0,275,520);
+const scene=new T.Scene();scene.background=new T.Color(0xffffff);scene.fog=new T.Fog(0xffffff,275,520);
 let renderer,controls,frame=0,tween=null,selected='',previous=0,visible=false,loading=false,ready=false;
 let beat=0,elapsed=0,playing=false,manualZoom=1;
 const sectionCut=new T.Plane(vec(0,0,1),2000), routeLayer=new T.Group();
@@ -51,7 +51,7 @@ function emitSelection(id,autoplay=true){
   for(const [code,actor] of figures) actor.root.visible=code===id || (code===prevView);
   let toTarget=center.clone(),toDir=overviewDirection.clone(),toWidth=275;
   if(id){
-    const [x,y,yaw]=stations[id],local=(id==='A'?vec(-.12,1.84,-.28):vec(.02,1.43,.04));
+    const [x,y,yaw]=stations[id],local=(id==='A'?vec(-.12,2.10,-.28):vec(.02,1.43,.04));
     toTarget=local.applyAxisAngle(axis,yaw).add(vec(x,.04,-y));
     toDir=(id==='A'?vec(2.0,1.50,5.5):id==='C1'?vec(1.33,1.22,5.6):vec(-1.50,1.13,5.6)).applyAxisAngle(axis,yaw).normalize();
     toWidth=id==='A'?8.75:5.95;
@@ -113,7 +113,7 @@ function draw(now){
     }
   }
   if(selected){
-    figures.get(selected).update(beat,Math.min(1,elapsed/(speeds*.8)),beat*speeds+elapsed);
+    figures.get(selected).update(beat,Math.min(1,elapsed/(speeds*.8)),beat*speeds+elapsed,camera);
     currentPanel().style.setProperty('--story-progress',(elapsed/speeds*100)+'%');
   }
   camera.updateMatrixWorld();
@@ -141,13 +141,12 @@ async function model(url,isCart){
     geom.setIndex(new T.BufferAttribute(new Uint32Array(bytes,base+g.indices[0],g.indices[1]),1));
     let obj;
     if(g.lines){
-      obj=new T.LineSegments(geom,new T.LineBasicMaterial({color:lineColors[g.name],transparent:true,opacity:g.name==='ink'?.57:.44,depthWrite:false}));
+      obj=new T.LineSegments(geom,new T.LineBasicMaterial({color:lineColors[g.name],transparent:true,opacity:g.name==='ink'?.85:.74,depthWrite:false}));
     }else{
-      geom.computeVertexNormals();
-      const mat=new T.MeshLambertMaterial({color:lightColors[g.name]??0xdadfd8,flatShading:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+      const mat=new T.MeshBasicMaterial({color:lightColors[g.name]??0xf5faff,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
       obj=new T.Mesh(geom,mat);
-      if(isCart && ['panel','paper'].includes(g.name)){
-        const edge=new T.LineSegments(new T.EdgesGeometry(geom,49),new T.LineBasicMaterial({color:0x8e9ca1,transparent:true,opacity:.65}));
+      if(isCart && ['panel','paper','steel','cobalt'].includes(g.name)){
+        const edge=new T.LineSegments(new T.EdgesGeometry(geom,40),new T.LineBasicMaterial({color:g.name==='cobalt'?0x25537c:0x6289a9,transparent:true,opacity:.84}));
         parent.add(edge);
       }
     }
@@ -184,9 +183,7 @@ async function init(){
     renderer=preliminary;renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=T.SRGBColorSpace;
     const [district,cart]=await Promise.all([model('assets/cart-route/district-mesh.bin',false),model('assets/cart-route/cart-mesh.bin',true)]);
     scene.add(district);
-    const floor=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:0xf0f1e9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.20;scene.add(floor);
-    scene.add(new T.HemisphereLight(0xfffcf1,0xd0d9d7,2.05));
-    const sun=new T.DirectionalLight(0xfff1dc,1.65);sun.position.set(-55,100,49);scene.add(sun);
+    const floor=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:0xffffff}));floor.rotation.x=-Math.PI/2;floor.position.y=-.20;scene.add(floor);
     addRoute();scene.add(routeLayer);
     for(const [id,[x,y,angle]] of Object.entries(stations)){
       const s=buildStop(id,cart);s.root.position.set(x,.045,-y);s.root.rotation.y=angle;s.root.visible=false;scene.add(s.root);figures.set(id,s);
