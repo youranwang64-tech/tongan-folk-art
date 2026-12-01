@@ -58,3 +58,121 @@ Object.assign(window.studioLanguages, {
     "楊奕護を知る ↗"
   ]
 });
+
+Object.assign(window.studioLanguages, {
+  "画车地图": [
+    "畫車地圖",
+    "Cart map",
+    "絵の屋台マップ"
+  ],
+  "跟着画车逛同安": [
+    "跟着畫車逛同安",
+    "Follow the print cart",
+    "絵の屋台と同安をめぐる"
+  ],
+  "这条路线把画亭和两家街边小店串在一起。点选地图上的画车，看看每个停靠点的人和事。": [
+    "這條路線把畫亭和兩家街邊小店串在一起。點選地圖上的畫車，看看每個停靠點的人和事。",
+    "This proposed route links the courtyard pavilion with two neighbourhood shops. Select a cart to see what happens at each stop.",
+    "画亭と通り沿いの二軒の店を結ぶルート案です。地図の屋台を選んで、それぞれの場所での過ごし方をのぞいてみてください。"
+  ],
+  "街区停靠点": [
+    "街區停靠點",
+    "Cart stops",
+    "屋台の立ち寄り先"
+  ],
+  "同安老城街区轴测图，蓝色虚线连接画亭和两个店前停靠点": [
+    "同安老城街區軸測圖，藍色虛線連接畫亭和兩個店前停靠點",
+    "Axonometric map of Tong’an Old Town. A dashed blue line connects the pavilion and the two shopfront stops.",
+    "同安旧市街の俯瞰図。青い破線が画亭と二軒の店先を結んでいます。"
+  ],
+  "画车拟行路线": [
+    "畫車擬行路線",
+    "Proposed cart route",
+    "屋台の予定ルート"
+  ],
+  "画亭": [
+    "畫亭",
+    "Pavilion",
+    "画亭"
+  ],
+  "街边画摊": [
+    "街邊畫攤",
+    "Shopfront",
+    "店先の絵売り場"
+  ],
+  "寄售小店": [
+    "寄售小店",
+    "Collection shop",
+    "委託販売店"
+  ],
+  "在画亭听画": [
+    "在畫亭聽畫",
+    "Meet at the pavilion",
+    "画亭で絵の話を聞く"
+  ],
+  "画车停在画廊旁，给中间的过道留出位置。画家挑一张同安农民画，讲起画里的采果人和村里的收成。街坊可以坐在长凳上听，也可以走近车台翻看印本。": [
+    "畫車停在畫廊旁，給中間的過道留出位置。畫家挑一張同安農民畫，講起畫裏的採果人和村裏的收成。街坊可以坐在長凳上聽，也可以走近車台翻看印本。",
+    "The cart stands beside the gallery, leaving the central aisle open. A painter uses a Tong’an harvest scene to tell a story about the fruit pickers. Neighbours listen from the benches or step up to leaf through the prints.",
+    "屋台は通路を空けて、ギャラリーの脇に停まります。画家が収穫を描いた同安の農民画を手に、実を摘む人たちの話をします。近所の人はベンチで耳を傾けたり、台の上のプリントを手に取ったりします。"
+  ],
+  "到店前挑一张画": [
+    "到店前挑一張畫",
+    "Choose a print at the shopfront",
+    "店先で一枚を選ぶ"
+  ],
+  "店前的蓝篷撑开，两张印本夹在横杆上。路过的人可以先远看，再从桌上的画匣里翻出喜欢的一张，和摊主聊聊画里的街景，也可以直接买走。": [
+    "店前的藍篷撐開，兩張印本夾在橫杆上。路過的人可以先遠看，再從桌上的畫匣裏翻出喜歡的一張，和攤主聊聊畫裏的街景，也可以直接買走。",
+    "Under the blue awning, two prints hang from a rail facing the street. Passers-by can browse the tray, ask the seller about a scene that catches their eye, and buy a favourite print.",
+    "青いひさしの下で、二枚のプリントが通りに向けて掛けられます。通りがかった人は台の上の箱をめくり、気になる街の風景について店主に尋ね、その場で一枚買うことができます。"
+  ],
+  "在街角取画": [
+    "在街角取畫",
+    "Collect a print at the counter",
+    "街角の店で受け取る"
+  ],
+  "店主代画室寄售少量印本。来取画的人在车旁认一认图样，店主从平抽屉里取出对应的印本，包好后从侧台递过去，再把订单和街坊的意见带回画室。": [
+    "店主代畫室寄售少量印本。來取畫的人在車旁認一認圖樣，店主從平抽屜裏取出對應的印本，包好後從側枱遞過去，再把訂單和街坊的意見帶回畫室。",
+    "The shopkeeper takes a small batch of prints on consignment. A visitor checks the image at the cart, then collects the wrapped print across the side counter. Orders and comments make their way back to the studio.",
+    "店には工房から少部数のプリントが預けられます。お客さんが屋台で絵柄を確かめると、店主は平たい引き出しから一枚を取り出し、包んで脇の台から手渡します。注文や感想は工房に届けます。"
+  ],
+  "钟楼旁的画亭、长凳与市集画摊": [
+    "鐘樓旁的畫亭、長凳與市集畫攤",
+    "The painting pavilion and market stalls beside the clock tower",
+    "時計塔のそばにある画亭と絵の屋台"
+  ],
+  "行人在店前画车旁停下挑选印本": [
+    "行人在店前畫車旁停下挑選印本",
+    "A passer-by stops at the shopfront cart to browse the prints",
+    "店先の屋台で足を止め、プリントを選ぶ人"
+  ],
+  "店主在临街窗口旁将印本递给来取画的人": [
+    "店主在臨街窗口旁將印本遞給來取畫的人",
+    "A shopkeeper hands a print to a visitor at the collection counter",
+    "通りに面した窓口でプリントを渡す店主と受け取る人"
+  ],
+  "回到画车地图": [
+    "回到畫車地圖",
+    "Back to the cart map",
+    "屋台マップに戻る"
+  ],
+  "网站导航": [
+    "網站導覽",
+    "Site navigation",
+    "サイトメニュー"
+  ],
+  "A · 画亭": [
+    "A · 畫亭",
+    "A · Pavilion",
+    "A · 画亭"
+  ],
+  "C1 · 街边画摊": [
+    "C1 · 街邊畫攤",
+    "C1 · Shopfront",
+    "C1 · 店先の絵売り場"
+  ],
+  "C2 · 寄售小店": [
+    "C2 · 寄售小店",
+    "C2 · Collection shop",
+    "C2 · 委託販売店"
+  ]
+});
