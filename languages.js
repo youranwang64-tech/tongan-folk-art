@@ -301,3 +301,5 @@ Object.assign(window.studioLanguages, {
 });
 
 Object.assign(window.studioLanguages, {"看全场地":["看全場地","View full site","敷地全体を見る"],"近看市集":["近看市集","View the market","市を近くで見る"]});
+
+Object.assign(window.studioLanguages, {"人与人之间　↗":["人與人之間　↗","Among neighbours ↗","人と人のあいだ　↗"]});

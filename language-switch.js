@@ -7,6 +7,9 @@
  const url = new URL(location.href);
  try { language = url.searchParams.get('lang') || localStorage.getItem('tongan-language') || language; } catch {}
  if (!languages.includes(language)) language='zh-CN';
+ if(languages.includes(url.searchParams.get('lang'))){
+  try { localStorage.setItem('tongan-language',language); } catch {}
+ }
  function translate(input) {
   const key=input.trim(), index=languages.indexOf(language)-1;
   if (index<0 || !key) return input;
@@ -62,6 +65,12 @@
  function apply(){
   observer.disconnect();
   document.documentElement.lang=language;picker.value=language;
+  for(const link of document.querySelectorAll('a[href]')){
+   const href=link.getAttribute('href');
+   if(!/^(?:\.\/)?(?:index|artist-[a-z-]+)\.html(?:[?#]|$)/.test(href))continue;
+   const target=new URL(href,location.href);target.searchParams.set('lang',language);
+   link.setAttribute('href',href.split(/[?#]/)[0]+target.search+target.hash);
+  }
   picker.setAttribute('aria-label',{'zh-CN':'语言','zh-HK':'語言',en:'Language',ja:'言語'}[language]);
   visit(document.documentElement);observe();
  }
