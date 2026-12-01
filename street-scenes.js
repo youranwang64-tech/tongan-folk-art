@@ -96,79 +96,20 @@ function shop(g,isPickup) {
     for(let j=0;j<6;j++)box(g,-1.25+j*.47,2.23,z+.38,.455,.13,.48,j%2?0xfafdff:palette.blue).rotation.x=.12;
   }
 }
-function bench(g,x,z) {
-  box(g,x,.46,z,1.83,.09,.41,palette.wood);
-  for(const dx of [-.68,.68])box(g,x+dx,.22,z,.085,.45,.34,palette.rail);
-}
-// Use the same drawing and UVs as the courtyard model on the opening screen.
-async function loadPavilion(g) {
-  const base='assets/bell-tower/';
-  const response=await fetch(base+'model.json?v=courtyard-story4');
-  if(!response.ok)throw Error('Courtyard model '+response.status);
-  const {materials:styles,batches}=await response.json();
-  const pieces=batches.filter(b=>/^(08_|09_|10_|11_|13_)/.test(b.name) && b.material!=='People');
-  const colors={Frame:0xe0ecf4,Trim:0xc0d5e4,PaleCanvas:0xf6fafd,Canvas:0x3b6fa6,TowerInk:0x3a6b96};
-  const paints=new Map(),loader=new T.TextureLoader();
-  await Promise.all([...new Set(pieces.map(b=>b.material))].map(async key=>{
-    const source=styles[key],map=source.map?await loader.loadAsync(base+source.map):null;
-    if(map){map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;}
-    paints.set(key,new T.MeshBasicMaterial({color:colors[key]??0xffffff,map,side:T.DoubleSide,
-      polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
-  }));
-  const original=new T.Group();
-  // Lining behind the four original open rings keeps opposite faces from reading through.
-  const lining=new T.Mesh(new T.BoxGeometry(1.17,1.00,1.17),[
-    material(0xf6fafd),material(0xf5f9fc),material(0xffffff),material(0xf5f9fc),material(0xffffff),material(0xf8fbfd)
-  ]);
-  lining.position.set(2.05,3.46,-6.43);original.add(lining);
-  const drawingInk=new T.LineBasicMaterial({color:0x7298b3});
-  for(const batch of pieces){
-    const geom=new T.BufferGeometry();
-    geom.setAttribute('position',new T.Float32BufferAttribute(batch.p,3));geom.setIndex(batch.i);
-    if(batch.uv.length)geom.setAttribute('uv',new T.Float32BufferAttribute(batch.uv,2));
-    original.add(new T.Mesh(geom,paints.get(batch.material)));
-    if(!batch.uv.length && batch.material!=='TowerInk'){
-      original.add(new T.LineSegments(new T.EdgesGeometry(geom,38),drawingInk));
-    }
-  }
-  const court=new T.Group();court.rotation.y=1.46;court.position.set(-2.48,0,-2.55);
-  original.position.set(-2.05,0,6.43);court.add(original);g.add(court);
-}
-const sheet = new T.PlaneGeometry(1,1,24,28).translate(0,.5,0);
-const flatPoints=sheet.getAttribute('position').array;
-const reader=new T.TextureLoader(), cutouts=new Map();
-const hands={1:[.238,.747],3:[.292,.532],4:[.20,.49],6:[-.320,.727],seated:[.315/1.28,.77/1.28]};
-function figure(g,id,x,z,height,flip=false) {
+const reader=new T.TextureLoader(),cutouts=new Map();
+const hands={1:[.238,.747],3:[.292,.532],4:[.20,.49],6:[-.320,.727]};
+const figureSheet=new T.PlaneGeometry(1,1).translate(0,.5,0);
+function figure(g,id,x,z,height,yaw,flip=false){
   if(!cutouts.has(id)){
     const texture=reader.load('assets/cart-route/figure-'+id+'.svg');
-    texture.colorSpace=T.SRGBColorSpace; texture.anisotropy=4;
-    cutouts.set(id,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,alphaTest:.35,fog:false}));
+    texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+    cutouts.set(id,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,alphaTest:.35}));
   }
-  const group=new T.Group(),body=new T.Mesh(sheet.clone(),cutouts.get(id));
-  const vertices=body.geometry.getAttribute('position');
-  body.geometry.boundingSphere=new T.Sphere(V(0,.50,0),.93);
-  body.scale.set(flip?-height:height,height,1);
-  group.add(body);g.add(group);group.position.set(x,.012,z);
-  const [hx,hy]=hands[id], sign=Math.sign(hx);
-  let dx=0,dy=0,lean=0;
-  // Deform the original flat artwork only near the extended arm. The feet stay planted.
-  function pose(yaw,reach=0,lift=0,tilt=0,walk=0) {
-    group.rotation.y=yaw;group.position.x=x+walk;body.rotation.z=tilt;
-    dx=reach;dy=lift;lean=tilt;
-    for(let i=0;i<vertices.count;i++){
-      const px=flatPoints[3*i],py=flatPoints[3*i+1];
-      const w=T.MathUtils.smoothstep(px*sign,.02,Math.abs(hx)*.88)
-        *(1-T.MathUtils.smoothstep(Math.abs(py-hy),.055,.23));
-      vertices.setXY(i,px+reach*w,py+lift*w);
-    }
-    vertices.needsUpdate=true;
-  }
-  function palm() {
-    const point=V((hx+dx)*body.scale.x,(hy+dy)*height,0);
-    point.applyAxisAngle(V(0,0,1),lean).applyAxisAngle(up,group.rotation.y).add(group.position);
-    return point;
-  }
-  return {pose,palm};
+  const body=new T.Mesh(figureSheet,cutouts.get(id));
+  body.position.set(x,.012,z);body.rotation.y=yaw;body.scale.set(flip?-height:height,height,1);
+  g.add(body);
+  const [hx,hy]=hands[id];
+  return V(hx*body.scale.x,hy*height,0).applyAxisAngle(up,yaw).add(body.position);
 }
 
 function framedPrint(g,w,h,k){
@@ -187,73 +128,50 @@ function cartPrints(g) {
   print(g,.790,1.030,-.015,.224,.165,2).rotation.x=-.37;
   print(g,-.352,.984,.157,.350,.097,2).rotation.x=-.32;
 }
-const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-const mix=(a,b,t)=>a+(b-a)*t;
-export function buildStop(id,cart) {
+function holdPrint(item,palm,yaw,offset,tilt){
+  item.position.copy(palm).add(V(offset,.035,.022).applyAxisAngle(up,yaw));
+  item.rotation.set(tilt,yaw,0,'YXZ');
+}
+export function buildStop(id,cart,loadSite){
   const root=new T.Group();root.name='Stop '+id;
-  root.add(cart.clone(true));cartPrints(root);
-  const st=id==='A'?0:id==='C1'?1:2;
-  if(st===0){
-    box(root,0,-.095,-1,15,.18,12,0xf5f9fc);
-    bench(root,1.27,1.10);
-  }else shop(root,st===2);
-  const seller=st===0?figure(root,1,-1.03,.43,1.70):st===1?figure(root,1,-1.01,.20,1.70):figure(root,1,.61,.58,1.70);
-  const guest=st===0?figure(root,'seated',.83,1.17,1.28,true):st===1?figure(root,3,1.19,.64,1.72,true):figure(root,6,1.94,.64,1.71);
-  const neighbour=st===0?figure(root,'seated',1.76,1.17,1.28,true):null;
-  const walker=st===1?figure(root,4,2.23,-.54,1.69):null;
-  const art=framedPrint(root,.46,.33,st), packet=parcel(root,.44,.32);
-  const sleeve=new T.Group();root.add(sleeve);const fold=box(sleeve,0,0,0,.44,.17,.012,0xe4eef5);
-  const other=st===1?framedPrint(root,.33,.24,2):null;
-  const right=V(1,0,0),forward=V(0,0,1);
-  function held(obj,palm,dir,yaw,tilt,xTilt=-.12){
-    obj.position.copy(palm).addScaledVector(right,dir).addScaledVector(forward,.023);
-    obj.position.y+=.060;
-    obj.rotation.set(0,yaw,0,'YXZ');obj.rotateX(xTilt);obj.rotateZ(tilt);
-  }
-  function update(beat,t,time,camera){
-    const u=ease(t), wav=Math.sin(time*1.28);
-    let yaw=st===2?-.26:.24;
-    if(camera) yaw=Math.atan2(camera.position.x-root.position.x,camera.position.z-root.position.z)-root.rotation.y;
-    right.set(Math.cos(yaw),0,-Math.sin(yaw));forward.set(Math.sin(yaw),0,Math.cos(yaw));
-    art.visible=st!==2||beat===0;packet.visible=st===2&&beat>0;sleeve.visible=st===2&&beat===1;
-    if(st===0){
-      const lift=beat===0?mix(-.115,.055,u):beat===1?.055:mix(.055,-.045,u);
-      const pass=beat===2?u:0;
-      seller.pose(yaw,.025+pass*.075,lift,-.015-pass*.030,pass*.34);
-      guest.pose(yaw,-.012+pass*.055,beat===1?.095*Math.sin(Math.PI*u):pass*.035,.018+pass*.09);
-      neighbour.pose(yaw,0,.009*wav,.03);
-      held(art,seller.palm(),.145,yaw+.12*Math.sin(time*.55),.064);
-    } else if(st===1){
-      const show=beat===0?u:beat===1?1:1-u;
-      seller.pose(yaw,.026,-.092+show*.145,-.025+.018*show);
-      guest.pose(yaw,.033,beat===0?-.015:beat===1?mix(-.015,.09,u):.09-.06*u,.042);
-      walker.pose(yaw,0,0,-.012,.16*Math.sin(time*.22));
-      held(art,seller.palm(),.135,yaw-.18,.045,-.14);
-      const lift=beat===0?0:beat===1?u:1;
-      const p=guest.palm();
-      held(other,p,-.085,yaw+.12,-.045,mix(-1.22,-.22,lift));
-    } else{
-      const low=beat===0?u:beat===1?1:1-u;
-      const transfer=beat===2?u:0;
-      seller.pose(yaw,.017+.050*transfer,-.16*low,-.015);
-      guest.pose(yaw,-.018-.025*transfer,-.035+.022*transfer,.045*transfer);
-      const give=seller.palm(), receive=guest.palm();
-      if(beat===0)held(art,give,.12,yaw,.025,mix(-.30,-1.23,u));
-      if(beat===1){
-        held(packet,give,.12,yaw,0,-1.23);
-        sleeve.position.copy(packet.position).addScaledVector(forward,.014);sleeve.position.y+=.006;
-        sleeve.rotation.copy(packet.rotation);fold.rotation.x=mix(-1.48,0,u);
-      }
-      if(beat===2){
-        const p=give.lerp(receive,transfer);
-        held(packet,p,mix(.12,-.105,transfer),yaw-.08,0,mix(-1.23,-.16,u));
-      }
+  const display=new T.Group();root.add(display);display.add(cart.clone(true));cartPrints(display);
+  if(id==='A'){
+    display.position.set(3.05,.008,-5.0);
+    const hand=figure(display,1,-.96,.36,1.70,.18);
+    const art=framedPrint(display,.46,.33,0);
+    function update(time){
+      const yaw=.18+.075*Math.sin(time*.48);
+      holdPrint(art,hand,yaw,.17,-.15);
     }
+    update(0);
+    box(root,6.25,-.084,-4,12.5,.16,8,0xf6f9fc);
+    let prepared;
+    function prepare(){
+      prepared??=loadSite().then(([market,gallery])=>{
+        root.add(gallery,market);
+        const lining=box(root,2.05,3.46,-6.43,1.17,1.0,1.17,0xf6fafd);
+        lining.children[0].visible=false;
+      }).catch(error=>{prepared=null;throw error;});
+      return prepared;
+    }
+    return {root,prepare,update};
   }
-  let prepared;
-  function prepare() {
-    if(!prepared)prepared=loadPavilion(root).catch(error=>{prepared=null;throw error;});
-    return prepared;
+  const pickup=id==='C2';
+  shop(root,pickup);
+  if(pickup){
+    const yaw=-.26;
+    const seller=figure(root,1,.61,.58,1.70,yaw);
+    const buyer=figure(root,6,1.94,.64,1.71,yaw);
+    const packet=parcel(root,.44,.32);
+    packet.position.copy(seller).lerp(buyer,.5);
+    packet.rotation.set(-.19,yaw,0,'YXZ');
+  }else{
+    const yaw=.24;
+    const seller=figure(root,1,-1.01,.20,1.70,yaw);
+    const buyer=figure(root,3,1.19,.64,1.72,yaw,true);
+    figure(root,4,2.23,-.54,1.69,yaw);
+    holdPrint(framedPrint(root,.46,.33,1),seller,yaw,.17,-.12);
+    holdPrint(framedPrint(root,.33,.24,2),buyer,yaw,-.12,-.28);
   }
-  update(0,0,0);return {root,update,prepare:st===0?prepare:null};
+  return {root};
 }

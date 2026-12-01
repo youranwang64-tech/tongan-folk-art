@@ -243,50 +243,50 @@ Object.assign(window.studioLanguages, {
 Object.assign(window.studioLanguages, {"当前设备使用二维导览，仍可点选三个停靠点。": ["此裝置使用二維導覽，仍可點選三個停靠點。", "This device is showing the illustrated map. All three stops can still be selected.", "この端末では平面の案内図を表示しています。三つの停車場所は引き続き選べます。"]});
 
 Object.assign(window.studioLanguages, {
-  "钟楼下的画亭": [
-    "鐘樓下的畫亭",
-    "At the pavilion",
-    "時計塔の下の東屋"
+  "进市集逛逛": [
+    "進市集逛逛",
+    "Explore the courtyard market",
+    "中庭の市を歩く"
   ],
-  "钟楼旁的长凳正对着画车。画家拿出一张荔枝印本，和坐下来的街坊聊起同安的荔枝园。": [
-    "鐘樓旁的長凳正對着畫車。畫家拿出一張荔枝印本，和坐下來的街坊聊起同安的荔枝園。",
-    "The benches beside the clock tower face the print cart. A painter holds up a lychee print and chats with neighbours about the orchards around Tong’an.",
-    "時計塔のそばのベンチは絵の屋台に面しています。画家がライチの絵を広げると、腰を下ろした近所の人たちと同安の果樹園の話が始まります。"
+  "从门楼下进来，沿着蓝布篷慢慢逛。您可以翻翻摊上的画，再到钟楼旁的画亭歇一会儿。": [
+    "從門樓下進來，沿着藍布篷慢慢逛。您可以翻翻攤上的畫，再到鐘樓旁的畫亭歇一會兒。",
+    "Come through the gate and follow the blue awnings. Leaf through the prints, then take a break at the pavilion beside the clock tower.",
+    "門をくぐり、青いひさしをたどってみてください。屋台で絵をめくったら、時計塔のそばの東屋でひと休みしませんか。"
   ],
-  "在店门口挑画": [
-    "在店門口揀畫",
-    "Prints at the shopfront",
-    "店先で絵を選ぶ"
+  "来挑一张画": [
+    "來揀一張畫",
+    "Find a print you like",
+    "お気に入りの一枚を選ぶ"
   ],
-  "画车停在店门口，几张农民画印本挂在蓝篷下。路过的人可以翻翻车上的画，挑一张喜欢的带走。": [
-    "畫車停在店門口，幾張農民畫印本掛在藍篷下。路過的人可以翻翻車上的畫，揀一張喜歡的帶走。",
-    "The cart parks outside the shop, with a few folk prints hanging under its blue canopy. Passersby can leaf through the prints on the counter and buy a favourite.",
-    "店先の屋台では、青い日よけに農民画のプリントが並びます。通りがかりに台の上の絵をめくり、気に入った一枚を買って帰れます。"
+  "来看看蓝篷下的画吧。喜欢哪一张，可以请摊主拿下来，凑近看看画里的街巷和渔船。": [
+    "來看看藍篷下的畫吧。喜歡哪一張，可以請攤主拿下來，走近看看畫裏的街巷和漁船。",
+    "See a print you like under the blue awning? Ask to take a closer look. You might spot a familiar lane or a fishing boat.",
+    "青いひさしの下に、気になる絵はありますか。店の人に声をかけて、絵の中の路地や漁船を間近で見てみましょう。"
   ],
-  "到街角取画": [
-    "到街角取畫",
-    "Picking up a print",
-    "街角の店で受け取る"
+  "来取您的画": [
+    "來取您的畫",
+    "Collect your print",
+    "取り置きの絵を受け取る"
   ],
-  "这家小店替画室寄售印本，也帮客人留画。取画时，店主把订好的那张拿出来给客人看一眼，再用纸包好。": [
-    "這家小店替畫室寄售印本，也幫客人留畫。取畫時，店主把訂好的那張拿出來給客人看一眼，再用紙包好。",
-    "This corner shop sells prints for the studio and holds copies for collection. When a customer comes in, the shopkeeper shows them the print they reserved and wraps it in paper.",
-    "この店は工房のプリントを委託販売し、取り置きもしています。受け取りに来た人に店主が予約の一枚を見せ、紙に包んで手渡します。"
+  "如果您留过一张画，到店里跟店主说一声。再看一眼您挑的那张，就可以包好带回家了。": [
+    "如果您留過一張畫，到店裏跟店主說一聲。再看一眼您揀的那張，就可以包好帶回家了。",
+    "Have a print on hold? Ask for it at the counter. Take one last look before the shopkeeper wraps it for the trip home.",
+    "取り置きの絵があれば、店の人に声をかけてください。選んだ一枚をもう一度眺めたら、包んでもらって持ち帰れます。"
   ],
   "街区导览": [
     "街區導覽",
     "Neighbourhood guide",
     "街歩きガイド"
   ],
-  "画车停在哪里？": [
-    "畫車停在哪裏？",
-    "Where does the cart stop?",
-    "絵の屋台はどこに？"
+  "想先逛哪一站？": [
+    "想先逛哪一站？",
+    "Where would you like to start?",
+    "どこから巡りますか？"
   ],
-  "点选一个停靠点，去钟楼旁听画家讲画，到街边挑一张印本，或在小店取走订好的画。": [
-    "點選一個停靠點，去鐘樓旁聽畫家講畫，到街邊揀一張印本，或在小店取走訂好的畫。",
-    "Choose a stop to meet a painter by the clock tower, browse prints on the street, or collect an order at the corner shop.",
-    "行き先を選ぶと、時計塔のそばで画家の話を聞いたり、店先で絵を選んだり、予約した一枚を受け取ったりできます。"
+  "先去院里逛市集，或直接到街边挑画。点一下地图上的蓝篷画车，就能走近摊位。": [
+    "先到院裏逛市集，或直接到街邊揀畫。點一下地圖上的藍篷畫車，就能走近攤位。",
+    "Step into the courtyard market or browse prints along the street. Select a blue cart on the map to take a closer look.",
+    "中庭の市を歩いたり、通りの店先で絵を選んだり。地図の青い屋台を選ぶと、その場所をのぞけます。"
   ],
   "播放动画": [
     "播放動畫",
@@ -299,3 +299,5 @@ Object.assign(window.studioLanguages, {
     "アニメーションを一時停止"
   ]
 });
+
+Object.assign(window.studioLanguages, {"看全场地":["看全場地","View full site","敷地全体を見る"],"近看市集":["近看市集","View the market","市を近くで見る"]});

@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 
+import {loadMarketModel} from './market-model.js?v=market3';
+
 const host = document.querySelector('#court-viewport');
 const poster = host.querySelector('img');
 const sections = [...document.querySelectorAll('.tour-stop')];
@@ -94,39 +96,10 @@ host.addEventListener('keydown',event=>{
 });
 
 async function build(){
-  const base='assets/bell-tower/';
-  const response=await fetch(base+'model.json?v=courtyard-story4');
-  if(!response.ok)throw Error('Courtyard model: '+response.status);
-  const {materials,batches}=await response.json();
   renderer=new T.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setClearColor(0xffffff);
-  const loader=new T.TextureLoader();
-  const edgeInk=new T.LineBasicMaterial({color:0x5a8bac,transparent:true,opacity:.59});
-  const backdropInk=new T.LineBasicMaterial({color:0xa7c7d9,transparent:true,opacity:.70});
-  const palette=new Map();
-  await Promise.all(Object.entries(materials).map(async ([key,style])=>{
-    const map=style.map?await loader.loadAsync(base+style.map):null;
-    if(map){
-      map.colorSpace=T.SRGBColorSpace;
-      map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    }
-    const color=map?new T.Color(0xffffff):new T.Color().setRGB(...style.color,T.SRGBColorSpace);
-    if(key==='ContextLine')color.setHex(0xfafcfd);
-    palette.set(key,new T.MeshBasicMaterial({
-      map,color,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,
-    }));
-  }));
-  for(const batch of batches){
-    const geometry=new T.BufferGeometry();
-    geometry.setAttribute('position',new T.Float32BufferAttribute(batch.p,3));
-    geometry.setIndex(batch.i);
-    if(batch.uv.length)geometry.setAttribute('uv',new T.Float32BufferAttribute(batch.uv,2));
-    scene.add(new T.Mesh(geometry,palette.get(batch.material)));
-    if(batch.uv.length||batch.name.includes('Visitors'))continue;
-    const backdrop=batch.name.startsWith('01_');
-    scene.add(new T.LineSegments(new T.EdgesGeometry(geometry,28),backdrop?backdropInk:edgeInk));
-  }
+  scene.add(await loadMarketModel(renderer));
   camera.position.copy(stops[0].target).addScaledVector(stops[0].from,cameraDistance);
   host.prepend(renderer.domElement);
   orbit=new OrbitControls(camera,renderer.domElement);

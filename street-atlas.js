@@ -1,44 +1,50 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {buildStop} from './street-scenes.js?v=streetrooms1';
+import {buildStop} from './street-scenes.js?v=market3';
+import {loadMarketModel} from './market-model.js?v=market3';
 
 const surface=document.querySelector('.map-surface');
 const map=document.getElementById('cart-map');
 const pins=[...map.querySelectorAll('.cart-pin')];
 const baseMap=surface.querySelector('.district-base');
 const overviewImage=baseMap.getAttribute('src');
-const lightColors={town:0xffffff,distant:0xfafcfe,studio:0xf5faff,windows:0xcddfec,frames:0xf5faff,shop:0xf8fcff,paving:0xf5f9fc,street:0xffffff,tyre:0x496177,cobalt:0x3469a4,steel:0xe4eff7,inkprint:0x789ab5,paper:0xffffff,panel:0xfcfeff};
-const lineColors={ink:0x6087a8,pale:0x9fb9cc,kerb:0xacc9db,datum:0xd4e4ef};
+const lightColors={galleryFacade:0xf3f7fa,town:0xffffff,distant:0xfafcfe,studio:0xf5faff,windows:0xcddfec,frames:0xf5faff,shop:0xf8fcff,paving:0xf5f9fc,street:0xffffff,tyre:0x496177,cobalt:0x3469a4,steel:0xe4eff7,inkprint:0x789ab5,paper:0xffffff,panel:0xfcfeff};
+const lineColors={galleryInk:0xc2d2dd,ink:0x6087a8,pale:0x9fb9cc,kerb:0xacc9db,datum:0xd4e4ef};
 const route=[[18.45,7.60],[30.85,7.25],[27.05,-6.12],[19.35,-46.45],[-5.85,-41.6],[-37,-34.45],[-54.7,-32.6],[-89.8,-35.9],[-116.3,-39.85],[-112.05,-69.5],[-108.1,-98.5],[-107.15,-105.6],[-104.8,-122.9],[-99.8,-148.8],[-98.25,-158.9],[-105.4,-162.5],[-112.1,-166.05]];
 const stations={A:[18.45,7.60,.34], C1:[-105.7,-103.3,-1.44], C2:[-112.1,-166.05,1.70]};
 const figures=new Map();
 const vec=(x,y,z)=>new T.Vector3(x,y,z);
 const axis=vec(0,1,0), center=vec(-40,2,83), overviewDirection=vec(.45,1.28,1).normalize();
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
-const speeds=4.8;
 const view={target:center.clone(),dir:overviewDirection.clone(),width:275};
 const camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);
 const scene=new T.Scene();scene.background=new T.Color(0xffffff);scene.fog=new T.Fog(0xffffff,275,520);
 let districtModel,renderer,controls,frame=0,tween=null,selected='',previous=0,visible=false,loading=false,ready=false;
-let beat=0,elapsed=0,playing=false,manualZoom=1;
+let elapsed=0,playing=false,manualZoom=1,wideSite=false;
 const routeLayer=new T.Group();
 let shown='', opacity=1, flightSerial=0;
 function hintState(){
+  const siteButton=map.querySelector('[data-site-frame]');
+  siteButton.hidden=selected!=='A'||!ready;
+  siteButton.setAttribute('aria-pressed',String(wideSite));
+  siteButton.querySelector('[data-site-wide]').hidden=wideSite;
+  siteButton.querySelector('[data-site-close]').hidden=!wideSite;
   map.querySelectorAll('[data-story-play]').forEach(b=>{
-    b.setAttribute('aria-pressed',String(playing));
+    b.hidden=selected!=='A';b.disabled=selected!=='A';b.setAttribute('aria-pressed',String(playing));
     b.querySelector('[data-play-label]').hidden=playing;
     b.querySelector('[data-pause-label]').hidden=!playing;
   });
 }
 function stopWidth(id){
   const aspect=surface.clientWidth/Math.max(1,surface.clientHeight);
-  return id==='A'?Math.max(9.12,7.23*aspect):Math.max(5.65,3.95*aspect);
+  if(id==='A'&&wideSite)return Math.max(49,30*aspect);
+  return id==='A'?Math.max(17.4,12.2*aspect):Math.max(5.65,3.95*aspect);
 }
 function placement(id){
   if(!id)return {target:center.clone(),dir:overviewDirection.clone(),width:275};
   const [x,y,yaw]=stations[id];
-  const target=id==='A'?vec(.35,2.58,-.85):vec(.08,1.49,-.18);
-  const dir=id==='A'?vec(2.60,1.98,5.65):id==='C1'?vec(1.33,1.22,5.6):vec(-1.50,1.13,5.6);
+  const target=id==='A'?(wideSite?vec(4.5,4,-10.6):vec(6.10,1.8,-4.15)):vec(.08,1.49,-.18);
+  const dir=id==='A'?vec(8,10,14):id==='C1'?vec(1.33,1.22,5.6):vec(-1.50,1.13,5.6);
   return {target:target.applyAxisAngle(axis,yaw).add(vec(x,.045,-y)),dir:dir.applyAxisAngle(axis,yaw).normalize(),width:stopWidth(id)};
 }
 function districtApproach(id){
@@ -63,7 +69,7 @@ function showOpacity(value){
 }
 function showFallback(){
   const title=selected?map.querySelector('#scene-title-'+selected):null;
-  baseMap.src=selected?'assets/cart-route/still-'+selected.toLowerCase()+'.webp':overviewImage;
+  baseMap.src=selected?'assets/cart-route/still-'+selected.toLowerCase()+'.webp?v=market3':overviewImage;
   if(title)baseMap.setAttribute('aria-labelledby',title.id);else baseMap.removeAttribute('aria-labelledby');
   surface.classList.toggle('fallback-stop',!!selected);
   pins.forEach(pin=>{pin.hidden=!!selected;});
@@ -89,7 +95,8 @@ function beginFlight(id,instant){
   requestPaint();
 }
 function emitSelection(id,autoplay=true){
-  selected=id;beat=0;elapsed=0;playing=Boolean(id)&&autoplay&&!reduce.matches&&surface.dataset.view!=='fallback';
+  wideSite=false;
+  selected=id;elapsed=0;playing=id==='A'&&autoplay&&!reduce.matches&&surface.dataset.view!=='fallback';
   map.dataset.selected=id||'overview';map.querySelector('.route-intro').hidden=Boolean(id);
   map.querySelectorAll('.cart-scene').forEach(art=>art.hidden=art.id!=='cart-stop-'+id.toLowerCase());
   for(const link of map.querySelectorAll('[data-cart-stop]')){
@@ -102,7 +109,7 @@ function emitSelection(id,autoplay=true){
   surface.setAttribute('aria-busy','true');
   const loaded=figures.get(id)?.prepare?.();
   const start=()=>{if(token===flightSerial&&ready)beginFlight(id,reduce.matches);};
-  if(loaded)loaded.catch(e=>console.warn(e.message)).then(start);else start();
+  if(loaded)loaded.then(start).catch(e=>{if(token===flightSerial){console.warn(e.message);releaseGraphics();}});else start();
 }
 function finishFlight(){
   showOpacity(1);
@@ -115,7 +122,7 @@ function updateProjection(){
   const cameraDistance=275;
   camera.near=shown?cameraDistance-40:.2;camera.far=cameraDistance+(shown?65:850);
   camera.updateProjectionMatrix();
-  const fogFactor=shown?0:1;
+  const fogFactor=shown && shown!=='A'?0:1;
   scene.fog.near=cameraDistance+T.MathUtils.lerp(1.85,21,fogFactor);
   scene.fog.far=cameraDistance+T.MathUtils.lerp(18,230,fogFactor);
 }
@@ -150,14 +157,10 @@ function draw(now){
     }
     if(k===1){tween=null;finishFlight();}
   } else if(selected && selected===shown && playing) {
-    elapsed+=dt;
-    if(elapsed>=speeds){
-      if(beat<2){beat++;elapsed=0;}
-      else {playing=false;elapsed=speeds;}
-      hintState();
-    }
+    elapsed=Math.min(elapsed+dt,12);
+    if(elapsed>=12){playing=false;hintState();}
   }
-  if(shown)figures.get(shown).update(beat,Math.min(1,elapsed/(speeds*.8)),beat*speeds+elapsed,camera);
+  if(shown==='A')figures.get('A').update(elapsed);
   camera.updateMatrixWorld();
   markers();renderer.render(scene,camera);
   if(tween||shown&&playing&&shown===selected)frame=requestAnimationFrame(draw);
@@ -219,7 +222,7 @@ async function init(){
     const floor=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:0xffffff}));floor.rotation.x=-Math.PI/2;floor.position.y=-.20;scene.add(floor);
     addRoute();scene.add(routeLayer);
     for(const [id,[x,y,angle]] of Object.entries(stations)){
-      const s=buildStop(id,cart);s.root.position.set(x,.045,-y);s.root.rotation.y=angle;s.root.visible=false;scene.add(s.root);figures.set(id,s);
+      const s=buildStop(id,cart,()=>Promise.all([loadMarketModel(renderer),model('assets/cart-route/gallery-context.bin',false)]));s.root.position.set(x,.045,-y);s.root.rotation.y=angle;s.root.visible=false;scene.add(s.root);figures.set(id,s);
     }
     renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-labelledby','map-controls-hint');
     surface.prepend(renderer.domElement);
@@ -247,8 +250,8 @@ async function init(){
 }
 function zoom(factor){
   if(!ready||tween||!controls.enabled)return;
-  const maxZoom=shown==='A'?1.42:shown?1.26:1.9;
-  manualZoom=T.MathUtils.clamp(manualZoom*factor,shown ? .88 : .74,maxZoom);
+  const maxZoom=shown==='A'?2.25:shown?1.26:1.9;
+  manualZoom=T.MathUtils.clamp(manualZoom*factor,shown==='A' ? .36 : shown ? .88 : .74,maxZoom);
   updateProjection();requestPaint();
 }
 function currentHash(){return Object.keys(stations).find(s=>location.hash==='#cart-stop-'+s.toLowerCase())||'';}
@@ -258,12 +261,16 @@ function syncUrl(){
   else if(selected)emitSelection('',false);
 }
 map.addEventListener('click',e=>{
-  const a=e.target.closest('[data-cart-stop],[data-map-overview],[data-story-play],[data-map-zoom]');
+  const a=e.target.closest('[data-cart-stop],[data-map-overview],[data-story-play],[data-map-zoom],[data-site-frame]');
   if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   if(a.matches('[data-map-zoom]')){zoom(Number(a.dataset.mapZoom));return;}
+  if(a.matches('[data-site-frame]')){
+    if(!ready||shown!=='A'||selected!=='A'||tween)return;
+    wideSite=!wideSite;hintState();beginFlight('A',reduce.matches);return;
+  }
   if(a.matches('[data-story-play]')){
-    if(!ready)return;
-    if(!playing && elapsed>=speeds && beat===2){beat=0;elapsed=0;}
+    if(!ready||selected!=='A')return;
+    if(!playing&&elapsed>=12)elapsed=0;
     playing=!playing;previous=0;hintState();requestPaint();return;
   }
   e.preventDefault();const id=a.dataset.cartStop||'';
