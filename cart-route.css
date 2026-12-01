@@ -76,8 +76,6 @@ body > .site-header {
 .pin-a { left: 86.95%; top: 26%; }
 .pin-c1 { left: 27.49%; top: 46.75%; }
 .pin-c2 { left: 19.23%; top: 66.5%; }
-.cart-map-key { display: flex; align-items: center; gap: 8px; padding-top: 8px; font-size: 13px; color: #516d83; }
-.cart-map-key i { width: 27px; border-top: 2px dashed #78a9dc; }
 .cart-stop-list { display: flex; border-block: 1px solid var(--map-rule); }
 .cart-stop-list a {
   flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: .42em;
@@ -136,7 +134,7 @@ body > .site-header {
 /* The map and its labels share one viewport, so every stop follows the 3D camera. */
 .district-section [hidden] { display:none!important; }
 .district-section .district-layout { grid-template-columns:minmax(0,1.80fr) minmax(0,.94fr); gap:clamp(22px,3vw,50px); }
-.map-surface { aspect-ratio:1.48; overflow:hidden; background:#f3f4ee; }
+.map-surface { aspect-ratio:1.48; overflow:hidden; background:#fff; }
 .map-surface .district-base { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
 .map-surface.is-live .district-base { visibility:hidden; }
 .map-surface canvas { position:absolute; inset:0; display:block; width:100%; height:100%; cursor:grab; touch-action:none; }
@@ -148,28 +146,20 @@ body > .site-header {
 .atlas-tools .zoom-tool { width:38px; padding:0; font:21px/1 system-ui,sans-serif; }
 .map-surface:not(.is-live) .zoom-tool,.district-section:not(.atlas-live) #map-controls-hint,.district-section:not(.atlas-live) .story-play {display:none;}
 .map-foot { display:flex; justify-content:space-between; align-items:center; gap:7px 18px; flex-wrap:wrap; padding-top:8px; font-size:13px; color:#546e7d; }
-.map-foot .cart-map-key {padding:0;}
 .cart-pin[hidden] {display:none;}
 .route-intro,.scene-lead {padding-top:clamp(20px,2vw,34px);}
 .route-intro>small,.scene-lead small {color:#567488;font-size:13px;letter-spacing:.08em;}
 .route-intro h3,.scene-lead h3 {margin:8px 0 12px;color:var(--map-ink);font-size:clamp(24px,2.6vw,42px);font-weight:500;line-height:1.23;}
-.route-intro p,.scene-steps p {color:#425e72;font-size:16px;line-height:1.78;margin:0;}
+.route-intro p,.stop-summary {color:#425e72;font-size:16px;line-height:1.78;margin:0;}
 .proof-strip {display:flex;gap:9px;padding:24px 0 16px;}
 .proof-strip a {min-width:0;flex:1;display:flex;flex-direction:column;gap:6px;color:#4e6c81;font:600 12px/1.35 system-ui,sans-serif;text-decoration:none;}
 .proof-strip img {width:100%;height:auto;border:1px solid #cfdbdb;}
 .route-intro .route-note {font-size:12px;letter-spacing:0;}
-.scene-lead {display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:7px;}
+.scene-lead {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;}
 .scene-lead .story-print {width:clamp(62px,6.8vw,112px);height:auto;}
-.scene-steps {list-style:none;margin:0;padding:0;}
-.scene-steps li {border-top:1px solid #cbd5d9;}
-.scene-steps button {display:flex;align-items:center;gap:11px;width:100%;min-height:42px;position:relative;background:transparent;border:none;cursor:pointer;color:#44647b;text-align:start;font:inherit;font-weight:600;font-size:16px;padding:8px 0;}
-.scene-steps button[aria-expanded="true"] {color:#193f63;}
-.scene-steps button i {font:600 12px/1.2 system-ui,sans-serif;color:#7893a2;}
-.scene-steps button[aria-expanded="true"] i {color:#305b85;}
-.scene-steps button:after {content:'+';margin-inline-start:auto;color:#7391a3;font-weight:500;}
-.scene-steps button[aria-expanded="true"]:after {content:'−';}
-.scene-steps p {margin:0 0 14px 27px;}
-.story-play {margin-top:7px;display:inline-flex;align-items:center;gap:8px;}
+.stop-summary {max-width:42ch;text-wrap:pretty;}
+.story-play {position:absolute;left:10px;bottom:10px;z-index:2;display:none;align-items:center;gap:8px;}
+.map-surface.is-live[data-mode="street"]:not([data-view="moving"]) .story-play {display:inline-flex;}
 .story-play:before {content:'▶';font:11px system-ui;}
 .story-play[aria-pressed=true]:before {content:'Ⅱ';}
 .district-section button:focus-visible {outline:2px solid #426f98;outline-offset:2px;}
@@ -181,9 +171,10 @@ body > .site-header {
   .atlas-tools button {min-height:40px;}
   .atlas-tools .zoom-tool {width:40px;}
   .route-intro,.scene-lead {padding-top:15px;}
-  .scene-steps p {font-size:15px;line-height:1.62;}
+  .stop-summary {line-height:1.72;}
   .proof-strip {max-width:430px;padding:16px 0 10px;}
 }
 
 .atlas-fallback-note {display:none;}
+.map-surface.fallback-stop .district-base {object-fit:contain;}
 .map-surface[data-view="fallback"] + .map-foot .atlas-fallback-note {display:inline;}

@@ -50,6 +50,22 @@ function wornShutter(g,x,y,z,w,h) {
 }
 function shop(g,isPickup) {
   const z=isPickup?-1.56:-2.15;
+  // Give the shop a full building behind the joinery, including both adjoining bays.
+  // The threshold, cart and people's feet all share the top of the pavement at y = 0.
+  box(g,0,2.92,z-3.18,18,5.84,6.0,0xf7fafc);
+  box(g,0,-.095,z+1.50,21,.18,5.8,0xf5f9fc);
+  box(g,0,-.14,z+4.46,21,.08,.14,0xdce8f0);
+  for(const x of [-7.3,-5.4,-2.8,0,2.8,5.4,7.3]){
+    box(g,x,4.23,z-.15,1.15,1.50,.12,0xe5eff6);
+    box(g,x,4.23,z-.073,1.02,1.35,.045,0xf7fbfe);
+    box(g,x,4.23,z-.04,.045,1.35,.035,palette.rail);
+    box(g,x,3.47,z-.035,1.28,.068,.27,palette.wood);
+  }
+  for(const x of [-6.3,6.3]){
+    box(g,x,1.50,z-.02,4.44,3,.27,0xf9fbfd);
+    box(g,x,2.97,z+.08,4.48,.15,.36,palette.rail);
+    wornShutter(g,x,1.22,z+.18,1.45,2.34);
+  }
   box(g,0,1.52,z-.17,7.8,3.04,.30,0xffffff);
   box(g,0,.16,z+.05,7.85,.30,.16,0xe6f0f7);
   for(let x=-3.75;x<=4;x+=1.88){
@@ -177,7 +193,10 @@ export function buildStop(id,cart) {
   const root=new T.Group();root.name='Stop '+id;
   root.add(cart.clone(true));cartPrints(root);
   const st=id==='A'?0:id==='C1'?1:2;
-  if(st===0)bench(root,1.27,1.10);else shop(root,st===2);
+  if(st===0){
+    box(root,0,-.095,-1,15,.18,12,0xf5f9fc);
+    bench(root,1.27,1.10);
+  }else shop(root,st===2);
   const seller=st===0?figure(root,1,-1.03,.43,1.70):st===1?figure(root,1,-1.01,.20,1.70):figure(root,1,.61,.58,1.70);
   const guest=st===0?figure(root,'seated',.83,1.17,1.28,true):st===1?figure(root,3,1.19,.64,1.72,true):figure(root,6,1.94,.64,1.71);
   const neighbour=st===0?figure(root,'seated',1.76,1.17,1.28,true):null;
