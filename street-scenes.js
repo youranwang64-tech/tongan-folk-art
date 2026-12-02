@@ -144,7 +144,6 @@ export function buildStop(id,cart,loadSite){
       holdPrint(art,hand,yaw,.17,-.15);
     }
     update(0);
-    box(root,6.25,-.084,-4,12.5,.16,8,0xf6f9fc);
     let prepared;
     function prepare(){
       prepared??=loadSite().then(([market,gallery])=>{

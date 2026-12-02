@@ -55,7 +55,7 @@ body > .site-header {
 }
 .cart-atlas, .cart-scenebook { min-width: 0; }
 .map-surface {
-  position: relative; isolation: isolate; border: 1px solid var(--map-rule);
+  position: relative; isolation: isolate;
   background: white;
 }
 .district-base { display: block; width: 100%; height: auto; }
@@ -151,12 +151,11 @@ body > .site-header {
 .route-intro>small,.scene-lead small {color:#567488;font-size:13px;letter-spacing:.08em;}
 .route-intro h3,.scene-lead h3 {margin:8px 0 12px;color:var(--map-ink);font-size:clamp(24px,2.6vw,42px);font-weight:500;line-height:1.23;}
 .route-intro p,.stop-summary {color:#425e72;font-size:16px;line-height:1.78;margin:0;}
-.proof-strip {display:flex;gap:9px;padding:24px 0 16px;}
-.proof-strip a {min-width:0;flex:1;display:flex;flex-direction:column;gap:6px;color:#4e6c81;font:600 12px/1.35 system-ui,sans-serif;text-decoration:none;}
-.proof-strip img {width:100%;height:auto;border:1px solid #cfdbdb;}
-.route-intro .route-note {font-size:12px;letter-spacing:0;}
-.scene-lead {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;}
-.scene-lead .story-print {width:clamp(62px,6.8vw,112px);height:auto;}
+
+
+
+.route-intro .route-note {display:block;margin-top:16px;font-size:12px;letter-spacing:0;}
+.scene-lead {padding-bottom:8px;}
 .stop-summary {max-width:42ch;text-wrap:pretty;}
 .story-play {position:absolute;left:10px;bottom:10px;z-index:2;display:none;align-items:center;gap:8px;}
 .map-surface.is-live[data-mode="street"]:not([data-view="moving"]) .story-play {display:inline-flex;}
@@ -172,9 +171,27 @@ body > .site-header {
   .atlas-tools .zoom-tool {width:40px;}
   .route-intro,.scene-lead {padding-top:15px;}
   .stop-summary {line-height:1.72;}
-  .proof-strip {max-width:430px;padding:16px 0 10px;}
+
 }
 
 .atlas-fallback-note {display:none;}
 .map-surface.fallback-stop .district-base {object-fit:contain;}
 .map-surface[data-view="fallback"] + .map-foot .atlas-fallback-note {display:inline;}
+
+/* Feather only the perimeter of the map. Pins and controls stay sharp. */
+.map-surface::after {
+  --feather: clamp(14px, 2.1vw, 32px);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, white, transparent var(--feather), transparent calc(100% - var(--feather)), white),
+    linear-gradient(to bottom, white, transparent var(--feather), transparent calc(100% - var(--feather)), white);
+  backdrop-filter: blur(5px);
+  mask-image:
+    linear-gradient(to right, black, transparent var(--feather), transparent calc(100% - var(--feather)), black),
+    linear-gradient(to bottom, black, transparent var(--feather), transparent calc(100% - var(--feather)), black);
+}
+.cart-pin {z-index:2;}

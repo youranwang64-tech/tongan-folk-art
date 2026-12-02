@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {buildStop} from './street-scenes.js?v=market3';
+import {buildStop} from './street-scenes.js?v=softmap4';
 import {loadMarketModel} from './market-model.js?v=market3';
 
 const surface=document.querySelector('.map-surface');
@@ -69,7 +69,7 @@ function showOpacity(value){
 }
 function showFallback(){
   const title=selected?map.querySelector('#scene-title-'+selected):null;
-  baseMap.src=selected?'assets/cart-route/still-'+selected.toLowerCase()+'.webp?v=market3':overviewImage;
+  baseMap.src=selected?'assets/cart-route/still-'+selected.toLowerCase()+'.webp?v=softmap4':overviewImage;
   if(title)baseMap.setAttribute('aria-labelledby',title.id);else baseMap.removeAttribute('aria-labelledby');
   surface.classList.toggle('fallback-stop',!!selected);
   pins.forEach(pin=>{pin.hidden=!!selected;});
