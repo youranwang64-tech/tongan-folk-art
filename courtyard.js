@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 
-import {loadMarketModel} from './market-model.js?v=market3';
+import {loadMarketModel} from './market-model.js?v=gallery6';
 
 const host = document.querySelector('#court-viewport');
 const poster = host.querySelector('img');

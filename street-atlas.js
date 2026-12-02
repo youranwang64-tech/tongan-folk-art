@@ -1,15 +1,14 @@
 import * as T from 'three';
+import {model} from './site-mesh.js?v=gallery6';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {buildStop} from './street-scenes.js?v=softmap4';
-import {loadMarketModel} from './market-model.js?v=market3';
+import {buildStop} from './street-scenes.js?v=gallery6';
+import {loadMarketModel} from './market-model.js?v=gallery6';
 
 const surface=document.querySelector('.map-surface');
 const map=document.getElementById('cart-map');
 const pins=[...map.querySelectorAll('.cart-pin')];
 const baseMap=surface.querySelector('.district-base');
 const overviewImage=baseMap.getAttribute('src');
-const lightColors={galleryFacade:0xf3f7fa,town:0xffffff,distant:0xfafcfe,studio:0xf5faff,windows:0xcddfec,frames:0xf5faff,shop:0xf8fcff,paving:0xf5f9fc,street:0xffffff,tyre:0x496177,cobalt:0x3469a4,steel:0xe4eff7,inkprint:0x789ab5,paper:0xffffff,panel:0xfcfeff};
-const lineColors={galleryInk:0xc2d2dd,ink:0x6087a8,pale:0x9fb9cc,kerb:0xacc9db,datum:0xd4e4ef};
 const route=[[18.45,7.60],[30.85,7.25],[27.05,-6.12],[19.35,-46.45],[-5.85,-41.6],[-37,-34.45],[-54.7,-32.6],[-89.8,-35.9],[-116.3,-39.85],[-112.05,-69.5],[-108.1,-98.5],[-107.15,-105.6],[-104.8,-122.9],[-99.8,-148.8],[-98.25,-158.9],[-105.4,-162.5],[-112.1,-166.05]];
 const stations={A:[18.45,7.60,.34], C1:[-105.7,-103.3,-1.44], C2:[-112.1,-166.05,1.70]};
 const figures=new Map();
@@ -69,7 +68,7 @@ function showOpacity(value){
 }
 function showFallback(){
   const title=selected?map.querySelector('#scene-title-'+selected):null;
-  baseMap.src=selected?'assets/cart-route/still-'+selected.toLowerCase()+'.webp?v=softmap4':overviewImage;
+  baseMap.src=selected?'assets/cart-route/still-'+selected.toLowerCase()+'.webp?v=gallery6':overviewImage;
   if(title)baseMap.setAttribute('aria-labelledby',title.id);else baseMap.removeAttribute('aria-labelledby');
   surface.classList.toggle('fallback-stop',!!selected);
   pins.forEach(pin=>{pin.hidden=!!selected;});
@@ -165,31 +164,6 @@ function draw(now){
   markers();renderer.render(scene,camera);
   if(tween||shown&&playing&&shown===selected)frame=requestAnimationFrame(draw);
 }
-async function model(url,isCart){
-  const res=await fetch(url);if(!res.ok)throw Error('Model '+res.status);
-  const bytes=await res.arrayBuffer(), offset=new DataView(bytes).getUint32(0,true), base=4+offset;
-  const meta=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,offset)));
-  const parent=new T.Group();
-  for(const g of meta.groups){
-    const q=new Int16Array(bytes,base+g.positions[0],g.positions[1]),p=new Float32Array(q.length);
-    for(let i=0;i<p.length;i++)p[i]=q[i]*meta.unit;
-    const geom=new T.BufferGeometry();geom.setAttribute('position',new T.BufferAttribute(p,3));
-    geom.setIndex(new T.BufferAttribute(new Uint32Array(bytes,base+g.indices[0],g.indices[1]),1));
-    let obj;
-    if(g.lines){
-      obj=new T.LineSegments(geom,new T.LineBasicMaterial({color:lineColors[g.name],transparent:true,opacity:g.name==='ink'?.85:.74,depthWrite:false}));
-    }else{
-      const mat=new T.MeshBasicMaterial({color:lightColors[g.name]??0xf5faff,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-      obj=new T.Mesh(geom,mat);
-      if(isCart && ['panel','paper','steel','cobalt'].includes(g.name)){
-        const edge=new T.LineSegments(new T.EdgesGeometry(geom,40),new T.LineBasicMaterial({color:g.name==='cobalt'?0x25537c:0x6289a9,transparent:true,opacity:.84}));
-        parent.add(edge);
-      }
-    }
-    parent.add(obj);
-  }
-  return parent;
-}
 function addRoute(){
   const points=route.map(([x,y])=>vec(x,.22,-y));
   // Interrupted blue strips have a physical width at any viewing angle.
@@ -216,13 +190,13 @@ async function init(){
   if(loading)return;loading=true;
   try{
     const preliminary=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
-    renderer=preliminary;renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=T.SRGBColorSpace;
+    renderer=preliminary;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;
     const [district,cart]=await Promise.all([model('assets/cart-route/district-mesh.bin',false),model('assets/cart-route/cart-mesh.bin',true)]);
     districtModel=district;scene.add(district);
     const floor=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.MeshBasicMaterial({color:0xffffff}));floor.rotation.x=-Math.PI/2;floor.position.y=-.20;scene.add(floor);
     addRoute();scene.add(routeLayer);
     for(const [id,[x,y,angle]] of Object.entries(stations)){
-      const s=buildStop(id,cart,()=>Promise.all([loadMarketModel(renderer),model('assets/cart-route/gallery-context.bin',false)]));s.root.position.set(x,.045,-y);s.root.rotation.y=angle;s.root.visible=false;scene.add(s.root);figures.set(id,s);
+      const s=buildStop(id,cart,()=>loadMarketModel(renderer));s.root.position.set(x,.045,-y);s.root.rotation.y=angle;s.root.visible=false;scene.add(s.root);figures.set(id,s);
     }
     renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-labelledby','map-controls-hint');
     surface.prepend(renderer.domElement);

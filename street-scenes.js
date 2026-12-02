@@ -146,8 +146,8 @@ export function buildStop(id,cart,loadSite){
     update(0);
     let prepared;
     function prepare(){
-      prepared??=loadSite().then(([market,gallery])=>{
-        root.add(gallery,market);
+      prepared??=loadSite().then(market=>{
+        root.add(market);
         const lining=box(root,2.05,3.46,-6.43,1.17,1.0,1.17,0xf6fafd);
         lining.children[0].visible=false;
       }).catch(error=>{prepared=null;throw error;});
