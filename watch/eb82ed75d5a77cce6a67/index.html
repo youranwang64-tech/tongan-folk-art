@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><title>视频</title><style>*{box-sizing:border-box}html{background:#f8fafb;color:#223e57;font:16px/1.6 system-ui,sans-serif}main{max-width:900px;margin:12px auto;padding:0 18px}video{width:100%;aspect-ratio:16/9;background:#18232d;display:block}p{font-size:15px}button{font:inherit;padding:5px 18px}</style><main><video controls playsinline webkit-playsinline preload="metadata"></video><p role="status"></p><button hidden onclick="location.reload()">重新加载</button></main><script>
+const v=document.querySelector('video'),msg=document.querySelector('p'),retry=document.querySelector('button');
+async function start(){
+ const token=location.hash.slice(1);
+ if(!/^[\w-]{43}$/.test(token)){msg.textContent='请扫描完整二维码观看。';return}
+ const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+ const meta=await (await fetch('film.json')).json();
+ async function part(i){let err;for(let n=0;n<2;n++){try{const r=await fetch(meta.files[i]);if(!r.ok)throw Error();const b=new Uint8Array(await r.arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}catch(e){err=e}}throw err}
+ const message=(i)=>{msg.textContent=i===meta.files.length?'':('正在载入视频 '+Math.round(i*100/meta.files.length)+'%')};
+ message(0);
+ if(window.MediaSource&&MediaSource.isTypeSupported(meta.mime)){
+   try{
+    const ms=new MediaSource();const ready=new Promise(r=>ms.addEventListener('sourceopen',r,{once:true}));v.src=URL.createObjectURL(ms);await ready;
+    const sb=ms.addSourceBuffer(meta.mime);
+    for(let i=0;i<meta.files.length;i++){let b=await part(i);await new Promise((ok,no)=>{sb.addEventListener('updateend',ok,{once:true});sb.onerror=no;sb.appendBuffer(b)});message(i+1)}ms.endOfStream();return;
+   }catch(e){v.removeAttribute('src');v.load()}
+ }
+ const data=[];for(let i=0;i<meta.files.length;i++){data.push(await part(i));message(i+1)}v.src=URL.createObjectURL(new Blob(data,{type:'video/mp4'}));
+}
+start().catch(()=>{msg.textContent='未能载入视频，请检查网络后重试，或重新扫描完整二维码。';retry.hidden=false})
+</script></html>
